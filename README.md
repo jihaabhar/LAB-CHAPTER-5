@@ -8,14 +8,6 @@
 
 ---
 
-## About This Report
-
-For this lab, I chose to enumerate a Metasploitable 2 virtual machine from a Kali Linux attacker machine on a host-only VirtualBox network (`192.168.56.0/24`). Instead of stopping at the minimum 10 challenges, I worked through as many as I could with the target available. Some services were exposed and gave up useful information; others were closed and returned nothing useful. I have included both, because knowing what is *not* running on a host is just as useful during enumeration as knowing what is.
-
-All evidence below comes directly from my own terminal sessions and Wireshark captures.
-
----
-
 ## Lab Setup
 
 Before running any scans, I booted Metasploitable 2 and logged in as `msfadmin`. I checked its network configuration with `ifconfig` so I knew exactly which address I was targeting.
@@ -431,14 +423,25 @@ smtp-open-relay: Server doesn't seem to be an open relay, all tests failed.
 ```
 <img width="703" height="367" alt="Screenshot 2026-12-18 205129" src="https://github.com/user-attachments/assets/14a4e42c-fff6-4857-bc01-d0c5b27d04ee" />
 
-The server is not an open relay, which is good. The RCPT-based user enumeration didn't produce a clean result here — the server returned an unhandled status code — but my manual VRFY test in C7 did confirm `root` and `msfadmin`, so user enumeration was still successful overall.
+The server is not an open relay, which is good. The RCPT-based user enumeration didn't produce a clean result here, the server returned an unhandled status code, but my manual VRFY test in C7 did confirm `root` and `msfadmin`, so user enumeration was still successful overall.
 
 
-## Honest Limitations
+## Limitations
 
-A few things didn't go to plan and are worth writing down:
-- **`ike-scan 1.9` couldn't resolve even a raw IP** on this Kali build, so I verified IKE ports with nmap instead.
-- **`nmap -O` gave no exact OS match** — likely because the NIC is virtualised. The Linux conclusion comes from TTL, window size, service banners, and the CPE string rather than a formal OS match.
-- **Several negative results** (SNMP, LDAP, NTP, Finger, IKE, SMTP relay) are included on purpose. They show those services were checked and found to be absent or filtered, rather than skipped.
+Although the enumeration activities were successfully performed, there were several limitations during the experiment:
+
+1. **Limited Port Scanning:** The initial Nmap scan only checked the 100 most common ports, meaning some open ports might not have been detected.
+
+2. **OS Detection Accuracy:** Nmap could not identify the exact operating system of the target machine. Therefore, other methods such as TTL analysis, service banners and Wireshark were used to support the OS identification.
+
+3. **Unavailable Services:** Some services, including SNMP, LDAP, NTP and Finger, were unavailable or did not respond during testing. This limited the information that could be collected from those services.
+
+4. **Tool Compatibility Issues:** The IKE scanning tool encountered an error during execution. As an alternative, Nmap was used to check whether the related ports were open or closed.
+
+5. **Limited Verification:** The NFS enumeration revealed an exposed root directory, but the share was not mounted. Therefore, its actual access permissions could not be verified.
+
+6. **Limited Testing Environment:** The experiment was conducted using a single Metasploitable 2 virtual machine in a controlled VirtualBox network. The findings may differ in other network environments or real-world systems.
+
+Despite these limitations, the experiment provided useful information about the target machine, its available services and potential security weaknesses.
 
 ---
